@@ -24,33 +24,47 @@ export class ContactService {
   ) { }
 
   public login(loginRequest: LoginRequest): void {
-    this.contactClient.login(loginRequest).subscribe((token) => {
-      var response = JSON.parse(token);
-      localStorage.setItem(this.tokenKey, response.accessToken);
-      this.router.navigate(['/']);
+    this.contactClient.login(loginRequest).subscribe({
+      next: (token) => {
+        try {
+          const response = JSON.parse(token);
+          localStorage.setItem(this.tokenKey, response.accessToken);
+          this.router.navigate(['/']);
+        } catch (error) {
+          console.error('Login failed: unexpected token response', error);
+        }
+      },
+      error: (error) => console.error('Login failed', error),
     });
   }
 
   public register(registerForm: RegisterForm): void {
     this.contactClient
       .register(registerForm)
-      .subscribe((token) => {
-        this.router.navigate(['/contacts']);
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/contacts']);
+        },
+        error: (error) => console.error('Registration failed', error),
       });
   }
 
   public update(updateForm: UpdateForm): void {
     this.contactClient
       .update(updateForm)
-      .subscribe();
-    this.router.navigate(['/contacts']);
+      .subscribe({
+        next: () => this.router.navigate(['/contacts']),
+        error: (error) => console.error('Update failed', error),
+      });
   }
 
   public updatePassword(updatePasswordForm: UpdatePasswordForm): void {
     this.contactClient
       .updatePassword(updatePasswordForm)
-      .subscribe();
-    this.router.navigate(['/contacts']);
+      .subscribe({
+        next: () => this.router.navigate(['/contacts']),
+        error: (error) => console.error('Password update failed', error),
+      });
   }
 
   public getContacts(): Observable<SimpleContact[]> {
@@ -62,8 +76,10 @@ export class ContactService {
   }
 
   delete(userForm: UserForm): void {
-    this.contactClient.delete(userForm).subscribe();
-    this.router.navigate(['/contacts']);
+    this.contactClient.delete(userForm).subscribe({
+      next: () => this.router.navigate(['/contacts']),
+      error: (error) => console.error('Delete failed', error),
+    });
   }
 
   public logout() {

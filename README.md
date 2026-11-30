@@ -1,14 +1,28 @@
 # ContactManager
 
-Projekt oparty jest o .Net 8 i angularze 17.
-Dane przechowywane są na SQL Server.
-email: technican@test.com
-password: zaq1@WSX
-  Początkowo dane mogę się nie wczytać ponieważ projekt angulara może uruchomić się przed startem servera(należy odświeżyć stronę w przeglądarce)
+The project is based on .NET 8 and Angular 17.
+Data is stored on SQL Server.
 
-Kroki:
-1. Pobrać repozytorium
-2. zainstalować potrzebne framework'i
-3. skonfigurować ConnectionStrings w appsettings.json
-4. uruchomić projekt
+## Demo account
 
+An admin user is seeded automatically on first run in the Development environment, but only
+when the credentials are provided. Nothing sensitive is stored in this repository — configure
+them with user-secrets or environment variables:
+
+```powershell
+dotnet user-secrets set "Admin:Email" "admin@example.com" --project ContactManager.Server
+dotnet user-secrets set "Admin:Password" "ChangeMe!123" --project ContactManager.Server
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your-connection-string>" --project ContactManager.Server
+```
+
+If `Admin:Email` or `Admin:Password` is missing, seeding is skipped and a warning is logged.
+
+## Getting started
+
+1. Clone the repository.
+2. Install the required frameworks (.NET 8 SDK, Node.js).
+3. Configure `ConnectionStrings` in `appsettings.json` (or via user-secrets / environment variables).
+4. Run the project.
+
+> On first launch the Angular app may start before the server is ready, so the data may not load
+> immediately. Refresh the page in the browser if that happens.

@@ -12,7 +12,7 @@ namespace ContactManager.Server
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +30,7 @@ namespace ContactManager.Server
                 .AddBearerToken(IdentityConstants.BearerScheme);
 
             builder.Services.AddIdentityCore<Contact>(opt => opt.User.RequireUniqueEmail = true)
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationContext>()
                 .AddApiEndpoints();
 
@@ -52,14 +53,15 @@ namespace ContactManager.Server
                 app.UseSwagger();
                 app.UseSwaggerUI();
 
-                app.ApplyMigrations();
+                await app.ApplyMigrationsAsync();
             }
 
             app.UseHttpsRedirection();
 
-            app.MapCustomIdentityApi<Contact>();
-
+            app.UseAuthentication();
             app.UseAuthorization();
+
+            app.MapCustomIdentityApi<Contact>();
 
             app.MapFallbackToFile("/index.html");
 
