@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContactManager.Server.Tests;
@@ -37,7 +38,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     private static void RemoveSqlServerDbContext(IServiceCollection services)
     {
         var descriptors = services
-            .Where(descriptor => descriptor.ServiceType == typeof(DbContextOptions<ApplicationContext>))
+            .Where(descriptor => descriptor.ServiceType == typeof(DbContextOptions<ApplicationContext>)
+                || descriptor.ServiceType == typeof(IDbContextOptionsConfiguration<ApplicationContext>))
             .ToList();
 
         foreach (var descriptor in descriptors)
