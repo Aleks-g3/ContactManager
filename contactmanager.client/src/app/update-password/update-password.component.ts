@@ -13,7 +13,7 @@ export class UpdatePasswordComponent implements OnInit {
   public contactForm!: FormGroup;
   private contactId: string | null = null;
   constructor(private route: ActivatedRoute,
-    private contactServive: ContactService) { }
+    private contactService: ContactService) { }
 
   ngOnInit(): void {
     this.contactId = this.route.snapshot.paramMap.get('id');
@@ -24,6 +24,8 @@ export class UpdatePasswordComponent implements OnInit {
   }
 
   onSubmit() {
+    if (!this.contactId || this.contactForm.invalid) return;
+
     if (this.contactId) {
       const form: UpdatePasswordForm = {
         id: this.contactId,
@@ -31,7 +33,7 @@ export class UpdatePasswordComponent implements OnInit {
         newPassword: this.contactForm.get('newPassword')?.value,
       };
 
-      this.contactServive.updatePassword(form);
+      this.contactService.updatePassword(form);
     }
   }
 }

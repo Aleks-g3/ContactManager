@@ -1,6 +1,5 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Contact } from '../../entities/contact';
 import { UserForm } from '../../entities/user-form';
 import { CategoryEnum } from '../../entities/category';
@@ -25,7 +24,7 @@ export class ContactDetailsComponent implements OnInit {
   public contactForm!: FormGroup;
   public contactId: string | null = null;
   constructor(private route: ActivatedRoute,
-    private contactServive: ContactService, private adapter: DateAdapter<Date>) { }
+    private contactService: ContactService, private adapter: DateAdapter<Date>) { }
 
   ngOnInit(): void {
     this.contactForm = new FormGroup({
@@ -33,7 +32,7 @@ export class ContactDetailsComponent implements OnInit {
       surname: new FormControl('', Validators.required),
       category: new FormControl('', Validators.required),
       subCategory: new FormControl('', Validators.required),
-      otherSubCategory: new FormControl('', Validators.required),
+      otherSubCategory: new FormControl(''),
       phoneNumber: new FormControl('', Validators.required),
       email: new FormControl('', [Validators.required, Validators.email]),
       birthDate: new FormControl('', Validators.required)
@@ -47,7 +46,7 @@ export class ContactDetailsComponent implements OnInit {
     const userForm: UserForm = {
       id: id
      };
-     this.contactServive.getContactById(userForm).subscribe(value => {
+     this.contactService.getContactById(userForm).subscribe(value => {
        this.contact = value;
        const date: Date | null = this.adapter.parse(value.birthDate, 'MM/DD/YYYY');
        this.contactForm.patchValue(value);
@@ -64,6 +63,8 @@ export class ContactDetailsComponent implements OnInit {
   }
 
   public onSubmit() {
+    if (!this.contactId || this.contactForm.invalid) return;
+
     if (this.contactId) {
       const updateForm: UpdateForm = {
         id: this.contactId,
@@ -77,7 +78,7 @@ export class ContactDetailsComponent implements OnInit {
         birthDate: this.contactForm.get('birthDate')!.value,
       };
 
-      this.contactServive.update(updateForm);
+      this.contactService.update(updateForm);
     } 
   }
 
@@ -87,7 +88,7 @@ export class ContactDetailsComponent implements OnInit {
         id: this.contactId
       };
 
-      this.contactServive.delete(form);
+      this.contactService.delete(form);
     }
   }
 

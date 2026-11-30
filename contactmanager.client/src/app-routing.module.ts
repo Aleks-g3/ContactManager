@@ -9,12 +9,12 @@ import { ContactAddComponent } from './app/contact-add/contact-add.component';
 
 const routes: Routes = [
   { path: '', redirectTo: '/contacts', pathMatch: 'full' },
-  { path: 'contacts', component: ContactListComponent },
+  { path: 'contacts', component: ContactListComponent, canActivate: [AuthGuard] },
   { path: 'contact/:id', component: ContactDetailsComponent, canActivate: [AuthGuard] },
   { path: 'contactadd', component: ContactAddComponent, canActivate: [AuthGuard] },
   { path: 'contact/:id/updatepassword', component: UpdatePasswordComponent, canActivate: [AuthGuard] },
   { path: 'login', component: LoginPageComponent },
-  { path: '*', component: ContactListComponent },
+  { path: '**', redirectTo: '/contacts' },
 ];
 
 @NgModule({

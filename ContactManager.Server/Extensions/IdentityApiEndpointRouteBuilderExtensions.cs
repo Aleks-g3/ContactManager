@@ -9,7 +9,7 @@ using System.Diagnostics;
 using ContactManager.Server.DTOs;
 using ContactManager.Server.Entities;
 using ContactManager.Server.Services;
-using ContactManager.Server.Profiles;
+using ContactManager.Server.Mappers;
 using ContactManager.Server.Exceptions;
 using Microsoft.SqlServer.Server;
 

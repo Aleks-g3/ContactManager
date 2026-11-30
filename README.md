@@ -26,3 +26,18 @@ If `Admin:Email` or `Admin:Password` is missing, seeding is skipped and a warnin
 
 > On first launch the Angular app may start before the server is ready, so the data may not load
 > immediately. Refresh the page in the browser if that happens.
+
+## Tests
+
+```powershell
+# Server: authorization/ownership integration tests
+dotnet test ContactManager.sln
+
+# Client: service, guard and component tests (Karma/Jasmine, headless Chrome)
+cd contactmanager.client
+npm run test:ci
+```
+
+The server suite uses `WebApplicationFactory` and SQLite in-memory, so it does not need SQL Server. It covers registration, the authenticated contact directory, owner-or-admin updates/deletes, admin overrides, and 404 `ProblemDetails`. The client suite covers `ContactService` HTTP behaviour and error handling, the auth guard, form validation and submission in each component.
+
+`.github/workflows/ci.yml` runs both suites (plus the Angular production build) on every push and pull request.

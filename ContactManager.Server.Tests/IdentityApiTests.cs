@@ -81,6 +81,23 @@ public class IdentityApiTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
+    public async Task GetById_UnknownId_ReturnsNotFoundProblemDetails()
+    {
+        var viewer = await SeedUserAsync(NewEmail("viewer"), Password);
+        var token = await LoginAsync(viewer.Email!, Password);
+
+        var client = CreateAuthenticatedClient(token);
+        var response = await client.PostAsJsonAsync(
+            "/getById",
+            new { id = Guid.NewGuid().ToString() });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
     public async Task Update_AnotherUsersId_ReturnsForbidden()
     {
         var victim = await SeedUserAsync(NewEmail("victim"), Password);
