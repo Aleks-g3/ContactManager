@@ -70,7 +70,7 @@ namespace ContactManager.Server.Extensions
                 }
 
                 return TypedResults.Ok();
-            }).RequireAuthorization();
+            });
 
             routeGroup.MapPost("/login", async Task<Results<Ok<AccessTokenResponse>, EmptyHttpResult, ProblemHttpResult>>
                 ([FromBody] LoginRequest login, [FromQuery] bool? useCookies, [FromQuery] bool? useSessionCookies, [FromServices] IServiceProvider sp) =>
@@ -104,7 +104,7 @@ namespace ContactManager.Server.Extensions
                 return TypedResults.Empty;
             });
 
-            routeGroup.MapPost("/update", async Task<Results<Ok, ValidationProblem>>
+            routeGroup.MapPost("/update", async Task<Results<Ok, ValidationProblem, ForbidHttpResult>>
                 ([FromBody] UpdateFormDTO formDTO, HttpContext context, [FromServices] IServiceProvider sp) =>
             {
                 var userManager = sp.GetRequiredService<UserManager<TUser>>();
@@ -112,6 +112,11 @@ namespace ContactManager.Server.Extensions
                 if (!userManager.SupportsUserEmail)
                 {
                     throw new NotSupportedException($"{nameof(MapCustomIdentityApi)} requires a user store with email support.");
+                }
+
+                if (!await IsOwnerOrAdminAsync<TUser>(formDTO.Id, context, sp))
+                {
+                    return TypedResults.Forbid();
                 }
 
                 var userStore = sp.GetRequiredService<IUserStore<TUser>>();
@@ -148,7 +153,7 @@ namespace ContactManager.Server.Extensions
                 return TypedResults.Ok();
             }).RequireAuthorization();
 
-            routeGroup.MapPost("/updatePassword", async Task<Results<Ok, ValidationProblem>>
+            routeGroup.MapPost("/updatePassword", async Task<Results<Ok, ValidationProblem, ForbidHttpResult>>
                 ([FromBody] UpdatePasswordFormDTO formDTO, HttpContext context, [FromServices] IServiceProvider sp) =>
             {
                 var userManager = sp.GetRequiredService<UserManager<TUser>>();
@@ -156,6 +161,11 @@ namespace ContactManager.Server.Extensions
                 if (!userManager.SupportsUserEmail)
                 {
                     throw new NotSupportedException($"{nameof(MapCustomIdentityApi)} requires a user store with email support.");
+                }
+
+                if (!await IsOwnerOrAdminAsync<TUser>(formDTO.Id, context, sp))
+                {
+                    return TypedResults.Forbid();
                 }
 
                 var userStore = sp.GetRequiredService<IUserStore<TUser>>();
@@ -184,19 +194,24 @@ namespace ContactManager.Server.Extensions
                 var users = await userService.GetAll();
                 var simpleContacts = users.Select(user => user.ToSimpleContactDTO()).ToArray();
                 return TypedResults.Ok(simpleContacts);
-            });
+            }).RequireAuthorization();
 
             routeGroup.MapPost("/getById", async Task<Results<Ok<ContactDTO>, ValidationProblem>>
-                ([FromBody] UserFormDTO form,[FromServices] IServiceProvider sp) =>
+                ([FromBody] UserFormDTO form, [FromServices] IServiceProvider sp) =>
             {
                 var userService = sp.GetRequiredService<IUserService>();
                 var user = await userService.GetById(form.Id);
                 return TypedResults.Ok(user.ToContactDTO());
             }).RequireAuthorization();
 
-            routeGroup.MapPost("/delete", async Task<Results<Ok, ValidationProblem>>
-                ([FromBody] UserFormDTO form, [FromServices] IServiceProvider sp) =>
+            routeGroup.MapPost("/delete", async Task<Results<Ok, ValidationProblem, ForbidHttpResult>>
+                ([FromBody] UserFormDTO form, HttpContext context, [FromServices] IServiceProvider sp) =>
             {
+                if (!await IsOwnerOrAdminAsync<TUser>(form.Id, context, sp))
+                {
+                    return TypedResults.Forbid();
+                }
+
                 var userStore = sp.GetRequiredService<IUserStore<TUser>>();
                 var user = await userStore.FindByIdAsync(form.Id, CancellationToken.None);
                 if (user is null)
@@ -207,6 +222,28 @@ namespace ContactManager.Server.Extensions
             }).RequireAuthorization();
 
             return new IdentityEndpointsConventionBuilder(routeGroup);
+        }
+
+        // Resolves whether the authenticated caller may act on the given user record.
+        // A caller may always act on their own record; otherwise they must be in the "Admin" role.
+        private static async Task<bool> IsOwnerOrAdminAsync<TUser>(string targetUserId, HttpContext context, IServiceProvider sp)
+            where TUser : Contact, new()
+        {
+            var userManager = sp.GetRequiredService<UserManager<TUser>>();
+
+            var currentUserId = userManager.GetUserId(context.User);
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                return false;
+            }
+
+            if (string.Equals(currentUserId, targetUserId, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            var currentUser = await userManager.FindByIdAsync(currentUserId);
+            return currentUser is not null && await userManager.IsInRoleAsync(currentUser, "Admin");
         }
 
         private static ValidationProblem CreateValidationProblem(string errorCode, string errorDescription) =>
