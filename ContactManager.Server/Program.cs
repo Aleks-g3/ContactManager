@@ -1,6 +1,7 @@
 
 using ContactManager.Server.Contexts;
 using ContactManager.Server.Entities;
+using ContactManager.Server.Exceptions;
 using ContactManager.Server.Extensions;
 using ContactManager.Server.Repositories;
 using ContactManager.Server.Services;
@@ -19,6 +20,8 @@ namespace ContactManager.Server
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.AddProblemDetails();
+            builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();
 
             // Add services to the container.
             builder.Services.AddAuthorization();
@@ -43,6 +46,8 @@ namespace ContactManager.Server
             builder.Services.AddScoped<IUserService, UserService>();
 
             var app = builder.Build();
+
+            app.UseExceptionHandler();
 
             app.UseDefaultFiles();
             app.UseStaticFiles();

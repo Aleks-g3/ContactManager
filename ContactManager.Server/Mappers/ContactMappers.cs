@@ -1,9 +1,8 @@
-﻿using AutoMapper;
-using ContactManager.Server.DTOs;
+﻿using ContactManager.Server.DTOs;
 using ContactManager.Server.Entities;
 using ContactManager.Server.Extensions;
 
-namespace ContactManager.Server.Profiles
+namespace ContactManager.Server.Mappers
 {
     public static class ContactMappers
     {
