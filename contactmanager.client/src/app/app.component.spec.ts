@@ -1,45 +1,37 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
+import { ContactService } from '../services/contact-service';
 
 describe('AppComponent', () => {
-  let component: AppComponent;
-  let fixture: ComponentFixture<AppComponent>;
-  let httpMock: HttpTestingController;
+  let contactService: jasmine.SpyObj<ContactService>;
 
   beforeEach(async () => {
+    contactService = jasmine.createSpyObj<ContactService>('ContactService', [
+      'logout',
+      'isLoggedIn',
+    ]);
+
     await TestBed.configureTestingModule({
+      schemas: [NO_ERRORS_SCHEMA],
       declarations: [AppComponent],
-      imports: [HttpClientTestingModule]
+      providers: [{ provide: ContactService, useValue: contactService }],
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    httpMock = TestBed.inject(HttpTestingController);
+  it('delegates isLoggedIn to the service', () => {
+    contactService.isLoggedIn.and.returnValue(true);
+
+    const fixture = TestBed.createComponent(AppComponent);
+
+    expect(fixture.componentInstance.isLoggedIn).toBeTrue();
   });
 
-  afterEach(() => {
-    httpMock.verify();
-  });
+  it('delegates logout to the service', () => {
+    const fixture = TestBed.createComponent(AppComponent);
 
-  it('should create the app', () => {
-    expect(component).toBeTruthy();
-  });
+    fixture.componentInstance.logout();
 
-  it('should retrieve weather forecasts from the server', () => {
-    const mockForecasts = [
-      { date: '2021-10-01', temperatureC: 20, temperatureF: 68, summary: 'Mild' },
-      { date: '2021-10-02', temperatureC: 25, temperatureF: 77, summary: 'Warm' }
-    ];
-
-    component.ngOnInit();
-
-    const req = httpMock.expectOne('/weatherforecast');
-    expect(req.request.method).toEqual('GET');
-    req.flush(mockForecasts);
-
-    expect(component.forecasts).toEqual(mockForecasts);
+    expect(contactService.logout).toHaveBeenCalled();
   });
 });

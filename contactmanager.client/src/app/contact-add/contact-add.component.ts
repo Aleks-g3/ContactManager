@@ -43,6 +43,8 @@ export class ContactAddComponent implements OnInit {
   }
 
   public onSubmit() {
+    if (this.contactForm.invalid) return;
+
     const registerForm: RegisterForm = {
       name: this.contactForm.get('name')?.value,
       surname: this.contactForm.get('surname')?.value,
