@@ -1,6 +1,6 @@
 # ContactManager
 
-The project is based on .NET 10 and Angular 17.
+The project is based on .NET 11 and Angular 17.
 Data is stored on SQL Server.
 
 ## Demo account
@@ -20,7 +20,7 @@ If `Admin:Email` or `Admin:Password` is missing, seeding is skipped and a warnin
 ## Getting started
 
 1. Clone the repository.
-2. Install the required frameworks (.NET 10 SDK, Node.js).
+2. Install the required frameworks (.NET 11 SDK, Node.js).
 3. Configure `ConnectionStrings` in `appsettings.json` (or via user-secrets / environment variables).
 4. Run the project.
 
