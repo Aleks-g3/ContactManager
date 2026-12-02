@@ -1,43 +1,72 @@
 # ContactManager
 
-The project is based on .NET 11 and Angular 17.
-Data is stored on SQL Server.
+[![CI](https://github.com/Aleks-g3/ContactManager/actions/workflows/ci.yml/badge.svg)](https://github.com/Aleks-g3/ContactManager/actions/workflows/ci.yml)
 
-## Demo account
+Full-stack contact manager: an **ASP.NET Core 11** minimal API with Identity /
+Bearer authentication, plus an **Angular 17** client. Data is stored in SQL Server;
+the integration tests use SQLite in-memory.
 
-An admin user is seeded automatically on first run in the Development environment, but only
-when the credentials are provided. Nothing sensitive is stored in this repository — configure
-them with user-secrets or environment variables:
+## Requirements
 
-```powershell
-dotnet user-secrets set "Admin:Email" "admin@example.com" --project ContactManager.Server
-dotnet user-secrets set "Admin:Password" "ChangeMe!123" --project ContactManager.Server
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your-connection-string>" --project ContactManager.Server
-```
-
-If `Admin:Email` or `Admin:Password` is missing, seeding is skipped and a warning is logged.
+- .NET 11 SDK
+- Node.js 20+
+- SQL Server or LocalDB
 
 ## Getting started
 
 1. Clone the repository.
-2. Install the required frameworks (.NET 11 SDK, Node.js).
-3. Configure `ConnectionStrings` in `appsettings.json` (or via user-secrets / environment variables).
-4. Run the project.
+2. Install the client dependencies:
 
-> On first launch the Angular app may start before the server is ready, so the data may not load
-> immediately. Refresh the page in the browser if that happens.
+   ```powershell
+   cd contactmanager.client
+   npm install
+   cd ..
+   ```
+
+3. Configure the connection string and the seeded admin account with
+   user-secrets or environment variables:
+
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your-connection-string>" --project ContactManager.Server
+   dotnet user-secrets set "Admin:Email" "admin@example.com" --project ContactManager.Server
+   dotnet user-secrets set "Admin:Password" "ChangeMe!123" --project ContactManager.Server
+   ```
+
+4. Run the server:
+
+   ```powershell
+   dotnet run --project ContactManager.Server
+   ```
+
+   The SPA proxy starts the Angular client. Open the URL from
+   `ContactManager.Server/Properties/launchSettings.json` (the client is served
+   from `https://localhost:4200`). If the client starts before the API is ready,
+   refresh the page.
+
+## Demo account
+
+The admin user is seeded on first run in Development, but only when both
+`Admin:Email` and `Admin:Password` are configured. Nothing sensitive is stored
+in this repository; seeding is skipped with a warning when either value is
+missing.
 
 ## Tests
 
 ```powershell
-# Server: authorization/ownership integration tests
+# Server: 9 authorization/ownership integration tests (WebApplicationFactory + SQLite)
 dotnet test ContactManager.sln
 
-# Client: service, guard and component tests (Karma/Jasmine, headless Chrome)
+# Client: 24 service, guard and component tests (Karma/Jasmine, headless Chrome)
 cd contactmanager.client
 npm run test:ci
 ```
 
-The server suite uses `WebApplicationFactory` and SQLite in-memory, so it does not need SQL Server. It covers registration, the authenticated contact directory, owner-or-admin updates/deletes, admin overrides, and 404 `ProblemDetails`. The client suite covers `ContactService` HTTP behaviour and error handling, the auth guard, form validation and submission in each component.
+The server suite covers registration, the authenticated contact directory,
+owner-or-admin updates/deletes, admin overrides, and 404 `ProblemDetails`. The
+client suite covers `ContactService` HTTP behaviour and error handling, the auth
+guard, form validation and submission in each component.
 
-`.github/workflows/ci.yml` runs both suites (plus the Angular production build) on every push and pull request.
+## CI
+
+`.github/workflows/ci.yml` runs both suites and the Angular production build on
+every push and pull request.
